@@ -60,6 +60,9 @@ async function otimizar(arquivo) {
     return { dados: readFileSync(destino), mime: 'image/webp', w: meta.width, h: meta.height };
   }
 
+  // Vídeo já preparado em alta qualidade (nome terminando em .pronto.mp4): entra como está.
+  if (arquivo.toLowerCase().endsWith('.pronto.mp4')) return { dados: fonte, mime: 'video/mp4' };
+
   if (VIDEO.has(ext)) {
     const destino = join(CACHE, hash(fonte, 'vid-v2') + '.mp4');
     if (!existsSync(destino)) {
