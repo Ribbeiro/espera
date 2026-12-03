@@ -20,7 +20,6 @@ const TEMAS = {
   'carmim-forte': '#5A0F22',
   ameixa: '#2A1240',
   rosa: '#3A1430',
-  'por-do-sol': '#3A1430',
   mar: '#0D2D52',
   perola: '#1C0812',
 };
@@ -608,49 +607,34 @@ function painel() {
   });
 }
 
-function poente(trilha) {
-  $$('[data-poente]').forEach((palco) => {
-    const cena = palco.querySelector('.cena');
-    const sol = $$('[data-sol], [data-sol-nucleo]', palco);
-    const ceu = $$('[data-ceu]', palco);
-    const frase = palco.querySelector('[data-poente-frase]');
-    const reflexo = palco.querySelector('[data-reflexo]');
-
-    // Em tela larga, abre o enquadramento pros lados em vez de cortar o céu.
-    const enquadrar = () => {
-      const a = palco.clientWidth / Math.max(1, palco.clientHeight);
-      if (a > 0.72) {
-        const altura = 470; const largura = Math.min(1600, altura * a);
-        cena.setAttribute('viewBox', `${200 - largura / 2} ${640 - altura} ${largura} ${altura}`);
-      } else cena.setAttribute('viewBox', '0 0 400 640');
-    };
-    enquadrar();
-    window.addEventListener('resize', enquadrar);
-
-    if (reduzido) {
-      gsap.set(sol, { attr: { cy: 360 } });
-      gsap.from(frase, { opacity: 0, duration: 0.15, scrollTrigger: { trigger: palco, start: 'top 50%' } });
-      return;
-    }
-    let alto = false;
-    gsap.timeline({
-      scrollTrigger: {
-        trigger: palco, start: 'top top', end: '+=220%', pin: true, scrub: 0.8,
-        onUpdate: (st) => {
-          const agora = st.progress > 0.62 && st.progress < 1;
-          if (agora !== alto && trilha) { alto = agora; trilha.nivel(alto ? 'alto' : 'normal'); }
-        },
-        onLeave: () => { if (alto && trilha) { alto = false; trilha.nivel('normal'); } },
-        onLeaveBack: () => { if (alto && trilha) { alto = false; trilha.nivel('normal'); } },
-      },
-    })
-      .to(sol, { attr: { cy: 445 }, ease: 'none', duration: 1 })
-      .to(ceu[0], { attr: { 'stop-color': '#16173F' }, duration: 1, ease: 'none' }, 0)
-      .to(ceu[1], { attr: { 'stop-color': '#E0607E' }, duration: 1, ease: 'none' }, 0)
-      .to(ceu[2], { attr: { 'stop-color': '#FFB38A' }, duration: 1, ease: 'none' }, 0)
-      .to(reflexo, { opacity: 0.95, scaleX: 1.4, transformOrigin: '50% 0%', duration: 1, ease: 'none' }, 0)
-      .fromTo(frase, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, 0.68)
-      .to({}, { duration: 0.6 });
+// O cartão lacrado do pedido: só abre quando ela toca. O lacre se parte, o cartão
+// some e a frase aparece no lugar, sem mudar a altura da página.
+function misterio(trilha) {
+  $$('[data-misterio]').forEach((palco) => {
+    const cartao = palco.querySelector('[data-misterio-cartao]');
+    const dentro = palco.querySelector('[data-misterio-dentro]');
+    const linhas = $$('.misterio__linha', dentro);
+    const lacre = cartao.querySelector('.misterio__lacre');
+    gsap.set(linhas, { opacity: 0, y: 14 });
+    gsap.set(cartao, { opacity: 0, y: 24, scale: 0.96 });
+    aoVer(cartao, () => gsap.to(cartao, { opacity: 1, y: 0, scale: 1, duration: reduzido ? 0.15 : 0.9, ease: 'expo.out' }), '0px 0px -25% 0px');
+    cartao.addEventListener('click', () => {
+      if (palco.classList.contains('aberto')) return;
+      palco.classList.add('aberto');
+      cartao.disabled = true;
+      if (trilha) { trilha.nivel('alto'); setTimeout(() => trilha.nivel('normal'), 14000); }
+      if (reduzido) {
+        gsap.set(cartao, { autoAlpha: 0 });
+        gsap.set(linhas, { opacity: 1, y: 0 });
+        return;
+      }
+      gsap.timeline()
+        .to(lacre, { scale: 1.25, duration: 0.18, ease: 'power2.out' })
+        .to(lacre, { scale: 0, rotate: 25, opacity: 0, duration: 0.35, ease: 'back.in(2)' })
+        .to(cartao, { autoAlpha: 0, scale: 1.06, y: -12, duration: 0.6, ease: 'power2.inOut' }, '-=0.1')
+        .to(linhas[0], { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' }, '-=0.2')
+        .to(linhas.slice(1), { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', stagger: 0.5 }, '+=0.9');
+    });
   });
 }
 
@@ -834,7 +818,7 @@ export function iniciarEfeitos({ barra, abaixar, trilha, ui = {} }) {
 
   numeros();
   painel();
-  poente(trilha);
+  misterio(trilha);
   virada();
   fotos();
   telinhas();

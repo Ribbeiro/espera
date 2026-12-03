@@ -204,13 +204,13 @@ html:not(.aberto) body { overflow: hidden; }
 .bokeh i:nth-child(3n) { background: radial-gradient(circle, rgba(246, 184, 201, 0.75), rgba(246, 184, 201, 0.2) 45%, transparent 70%); }
 .bokeh i:nth-child(5n) { background: radial-gradient(circle, rgba(255, 179, 112, 0.7), rgba(255, 154, 90, 0.2) 45%, transparent 70%); }
 .secao > *:not(.palco-total) { max-width: var(--coluna); margin-inline: auto; }
-.beijo-palco, .teamo-palco, .galeria, .muito-palco, .poente-palco, .contadores__virada {
+.beijo-palco, .teamo-palco, .galeria, .muito-palco, .contadores__virada {
   max-width: none !important;
   width: 100vw;
   margin-inline: calc(50% - 50vw) !important;
 }
 .capitulo > .beijo-palco, .capitulo > .teamo-palco,
-.capitulo > .galeria, .capitulo > .poente-palco { margin-block: var(--e12); }
+.capitulo > .galeria { margin-block: var(--e12); }
 
 .cap-cabeca { margin-bottom: var(--e8); }
 .cap-rotulo { color: var(--rosa); font-size: var(--t-sec); font-weight: 500; margin-bottom: var(--e2); }
@@ -472,14 +472,6 @@ html:not(.aberto) body { overflow: hidden; }
 
 /* Capítulo 9 */
 .conversa--ponte { margin-top: 0; margin-bottom: var(--e12); }
-.poente-palco { position: relative; height: 100svh; overflow: hidden; }
-.cena { position: absolute; inset: 0; width: 100%; height: 100%; }
-.poente-frase {
-  position: absolute; left: var(--e6); right: var(--e6); bottom: calc(14% + var(--base-segura));
-  text-align: center; font: italic 500 clamp(1.75rem, 7.5vw, 3rem)/1.15 var(--f-display);
-  text-shadow: 0 1px 16px rgba(13, 45, 82, 0.6); text-wrap: balance;
-}
-.foto--sim { margin-top: var(--e12); }
 
 /* Contadores */
 .contadores__lista { display: grid; gap: var(--e6); }
@@ -598,7 +590,7 @@ html:not(.aberto) body { overflow: hidden; }
 /* ============ movimento reduzido ============ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .beijo-palco, .teamo-palco, .muito-palco, .poente-palco, .contadores__virada { height: auto; min-height: 100svh; }
+  .beijo-palco, .teamo-palco, .muito-palco, .contadores__virada { height: auto; min-height: 100svh; }
   .muito-palco { min-height: 60svh; }
   .pontinho span { background: #8A3A4E; }
   .segredo__carta, .segredo.abrindo .segredo__carta { transform: none; }
@@ -721,17 +713,6 @@ html.travado, html.travado body { overflow: hidden; }
 }
 .revelacao__linha { width: 100%; max-width: 20ch; margin-inline: auto; font: italic 500 clamp(1.75rem, 7.5vw, 3rem)/1.2 var(--f-display); text-wrap: balance; }
 .revelacao--estatica { height: auto; min-height: 80svh; }
-.poente-frase {
-  left: var(--e4); right: var(--e4); bottom: calc(72px + var(--base-segura)); z-index: 2;
-  max-width: 30rem; margin-inline: auto;
-  padding: var(--e4) var(--e6);
-  border-radius: 16px;
-  background: rgba(10, 25, 60, 0.55);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  font-size: clamp(1.25rem, 5.6vw, 2.25rem); line-height: 1.2;
-  text-shadow: none;
-}
-
 /* ---------- contadores: um a um, a virada e o namoro ---------- */
 .contadores { padding-bottom: 30svh; }
 .contadores__lista { gap: var(--e16); margin-bottom: var(--e16); }
@@ -893,3 +874,40 @@ html.travado, html.travado body { overflow: hidden; }
 .ela-diz .celular-palco { margin-block: var(--e4) 0; }
 .ela-diz .msg { font-size: var(--t-lead); }
 .ela-diz__subtitulo { text-align: center; margin: var(--e3) 0 0; font-size: clamp(1.25rem, 5.5vw, 1.75rem); color: var(--texto-2); }
+
+/* ---------- capítulo 9: o pedido, lacrado ---------- */
+/* Cartão e frase ocupam o mesmo lugar (grade de uma célula): abrir não muda a altura. */
+.misterio { display: grid; place-items: center; min-height: 86svh; margin-block: var(--e12); padding-inline: var(--e2); }
+.misterio > * { grid-area: 1 / 1; }
+.misterio__cartao {
+  position: relative; width: min(100%, 340px); aspect-ratio: 3 / 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e6);
+  padding: var(--e8) var(--e6);
+  border: 1px solid rgba(246, 184, 201, 0.28); border-radius: 18px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(246, 184, 201, 0.14), transparent 60%),
+    linear-gradient(180deg, #3A1024, #22081A);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--perola); cursor: pointer;
+  transition: transform var(--m300) var(--sai), border-color var(--m300) var(--sai);
+}
+.misterio__cartao::before { /* fio que fecha o cartão */
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 184, 201, 0.35), transparent);
+}
+@media (hover: hover) { .misterio__cartao:hover { transform: translateY(-4px); border-color: rgba(246, 184, 201, 0.5); } }
+.misterio__cartao:focus-visible { outline: 2px solid var(--rosa); outline-offset: 6px; }
+.misterio__titulo { font: italic 500 clamp(2rem, 9vw, 2.6rem)/1.1 var(--f-display); text-align: center; text-wrap: balance; }
+.misterio__lacre {
+  position: relative; z-index: 1; width: 76px; height: 76px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #E2384F, var(--carmim) 55%, #7A0F24);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+}
+.misterio__lacre i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 230, 235, 0.65); }
+.misterio__dica { font-size: var(--t-sec); letter-spacing: 0.04em; color: var(--texto-2); }
+.misterio__dica::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--rosa); vertical-align: middle; animation: ponto 1.6s infinite; }
+.misterio__dentro { max-width: 22rem; text-align: center; pointer-events: none; }
+.misterio.aberto .misterio__dentro { pointer-events: auto; }
+.misterio__linha { font: italic 500 clamp(2.25rem, 10vw, 3.5rem)/1.1 var(--f-display); text-wrap: balance; }
+.misterio__linha--depois { margin-top: var(--e8); font: 400 clamp(1.15rem, 4.8vw, 1.4rem)/1.5 var(--f-corpo); color: var(--texto-2); }

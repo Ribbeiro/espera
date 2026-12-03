@@ -305,49 +305,24 @@ const momentos = {
     ];
   },
 
-  poente(s) {
+  // O pedido não é contado: fica num cartão lacrado, e quem abre é ela.
+  misterio(s) {
+    const m = s.misterio || {};
     return [
       paragrafos(s.texto),
       celular(s.celular, { trilha: 'baixo' }),
       s.revelacao && h('div', { class: 'revelacao', 'data-revelacao': '' },
         s.revelacao.map((l) => h('p', { class: 'revelacao__linha' }, l))),
-      h('div', { class: 'poente-palco', 'data-poente': '' }, cenaPoente(),
-        h('p', { class: 'poente-frase', 'data-poente-frase': '' }, s.frase_final)),
+      h('div', { class: 'misterio', 'data-misterio': '' },
+        h('div', { class: 'misterio__dentro', 'data-misterio-dentro': '', 'aria-live': 'polite' },
+          (m.revela || []).map((l, i) => h('p', { class: `misterio__linha${i ? ' misterio__linha--depois' : ''}` }, l))),
+        h('button', { class: 'misterio__cartao', type: 'button', 'data-misterio-cartao': '' },
+          h('span', { class: 'misterio__titulo' }, m.selo),
+          h('span', { class: 'misterio__lacre', 'aria-hidden': 'true' }, h('i')),
+          h('span', { class: 'misterio__dica' }, m.dica))),
     ];
   },
 };
-
-function cenaPoente() {
-  const t = document.createElement('template');
-  t.innerHTML = `
-<svg class="cena" viewBox="0 0 400 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2B1240" data-ceu="0"/>
-      <stop offset=".55" stop-color="#C2456B" data-ceu="1"/>
-      <stop offset="1" stop-color="#FF9A5A" data-ceu="2"/>
-    </linearGradient>
-    <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1F5FA8" data-mar="0"/>
-      <stop offset="1" stop-color="#0D2D52"/>
-    </linearGradient>
-    <radialGradient id="sol"><stop offset="0" stop-color="#FFE3B8"/><stop offset=".55" stop-color="#FFB070"/><stop offset="1" stop-color="#FF9A5A" stop-opacity="0"/></radialGradient>
-    <clipPath id="acima"><rect x="0" y="0" width="400" height="430"/></clipPath>
-  </defs>
-  <rect x="-600" width="1600" height="640" fill="url(#ceu)"/>
-  <g clip-path="url(#acima)"><circle data-sol cx="200" cy="250" r="70" fill="url(#sol)"/><circle data-sol-nucleo cx="200" cy="250" r="30" fill="#FFE9C9"/></g>
-  <rect x="-600" y="330" width="592" height="100" fill="#1A0A18"/><rect x="408" y="300" width="592" height="130" fill="#1A0A18"/>
-  <path d="M-10 430 L-10 330 C 30 300 70 296 110 320 C 140 338 160 372 186 430 Z" fill="#1A0A18"/>
-  <path d="M410 430 L410 300 C 370 280 330 286 300 312 C 270 338 252 380 236 430 Z" fill="#1A0A18"/>
-  <rect x="-600" y="430" width="1600" height="210" fill="url(#mar)"/>
-  <g data-reflexo fill="#FFD3A1" opacity=".55">
-    <rect x="180" y="438" width="40" height="2" rx="1"/><rect x="170" y="447" width="60" height="2" rx="1"/>
-    <rect x="186" y="457" width="28" height="2" rx="1"/><rect x="164" y="468" width="72" height="2" rx="1"/>
-    <rect x="190" y="479" width="20" height="2" rx="1"/>
-  </g>
-</svg>`;
-  return t.content.firstElementChild;
-}
 
 /* ---------- seções ---------- */
 
@@ -496,8 +471,8 @@ const secoes = {
     const relogio = (it, cls = '') => h('div', { class: `contador ${cls}`, 'data-contador': it.inicio, 'data-antes': it.antes || '', 'data-revela-texto': cls === 'contador--um' ? '' : null },
       h('p', { class: 'contador__rotulo' }, it.rotulo),
       h('p', { class: 'contador__valor' },
-        ['dias', 'horas', 'min', 'seg'].map((u) => h('span', { class: 'contador__parte' },
-          h('span', { class: 'contador__num', 'data-u': u }, '0'), h('span', { class: 'contador__un' }, u)))),
+        (it.so_dias ? ['dia'] : ['dias', 'horas', 'min', 'seg']).map((u) => h('span', { class: 'contador__parte' },
+          h('span', { class: 'contador__num', 'data-u': u }, '0'), u !== 'dia' && h('span', { class: 'contador__un' }, u)))),
       it.antes && h('p', { class: 'contador__antes', hidden: true }, it.antes));
     const n = s.namoro;
     return h('section', { class: 'secao interludio contadores', 'data-tema': s.tema, 'data-indice': s.titulo },

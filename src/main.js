@@ -290,9 +290,11 @@ function iniciarContadores() {
       const futuro = agora < c.inicio;
       if (c.antes) { c.antes.hidden = !futuro; c.el.classList.toggle('futuro', futuro); }
       let s = Math.max(0, Math.floor(((agora - c.inicio) / 1000) * c.fator));
-      const v = { dias: Math.floor(s / 86400), horas: Math.floor((s % 86400) / 3600), min: Math.floor((s % 3600) / 60), seg: s % 60 };
+      // "dia": o número do dia de namoro (o próprio 05/12 é o dia 1).
+      const v = { dias: Math.floor(s / 86400), dia: futuro ? 0 : Math.floor(s / 86400) + 1,
+        horas: Math.floor((s % 86400) / 3600), min: Math.floor((s % 3600) / 60), seg: s % 60 };
       for (const [u, p] of Object.entries(c.partes)) {
-        const t = u === 'dias' ? String(v[u]) : String(v[u]).padStart(2, '0');
+        const t = u === 'dias' || u === 'dia' ? String(v[u]) : String(v[u]).padStart(2, '0');
         if (p.textContent !== t) p.textContent = t;
       }
     }
