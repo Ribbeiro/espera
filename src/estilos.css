@@ -877,7 +877,7 @@ html.travado, html.travado body { overflow: hidden; }
 
 /* ---------- capítulo 9: o pedido, lacrado ---------- */
 /* Cartão e frase ocupam o mesmo lugar (grade de uma célula): abrir não muda a altura. */
-.misterio { display: grid; place-items: center; min-height: 86svh; margin-block: var(--e12); padding-inline: var(--e2); }
+.misterio { position: relative; display: grid; place-items: center; min-height: 100svh; margin-block: var(--e12); padding: var(--e8) var(--e2); }
 .misterio > * { grid-area: 1 / 1; }
 .misterio__cartao {
   position: relative; width: min(100%, 340px); aspect-ratio: 3 / 4;
@@ -904,10 +904,39 @@ html.travado, html.travado body { overflow: hidden; }
   background: radial-gradient(circle at 35% 30%, #E2384F, var(--carmim) 55%, #7A0F24);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
 }
-.misterio__lacre i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 230, 235, 0.65); }
 .misterio__dica { font-size: var(--t-sec); letter-spacing: 0.04em; color: var(--texto-2); }
 .misterio__dica::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--rosa); vertical-align: middle; animation: ponto 1.6s infinite; }
-.misterio__dentro { max-width: 22rem; text-align: center; pointer-events: none; }
 .misterio.aberto .misterio__dentro { pointer-events: auto; }
-.misterio__linha { font: italic 500 clamp(2.25rem, 10vw, 3.5rem)/1.1 var(--f-display); text-wrap: balance; }
-.misterio__linha--depois { margin-top: var(--e8); font: 400 clamp(1.15rem, 4.8vw, 1.4rem)/1.5 var(--f-corpo); color: var(--texto-2); }
+
+/* Mapa: o caminho passa por baixo dos nomes; uma sombra da cor do fundo garante a leitura. */
+.mapa__nome, .mapa__data { text-shadow: 0 0 10px var(--noite), 0 0 4px var(--noite), 0 0 2px var(--noite); }
+.mapa__trilha { stroke: rgba(251, 241, 242, 0.16); }
+.mapa__caminho { stroke-width: 2.5; filter: drop-shadow(0 0 6px rgba(246, 184, 201, 0.35)); }
+.misterio__lacre-coracao { width: 30px; height: 30px; fill: rgba(255, 228, 234, 0.92); stroke: none; }
+/* Luz quente que acende atrás da revelação. */
+.misterio__brilho {
+  position: absolute; inset: -10% -20%; pointer-events: none;
+  background: radial-gradient(50% 40% at 50% 42%, rgba(240, 74, 96, 0.32), rgba(196, 30, 58, 0.12) 45%, transparent 72%);
+}
+.misterio__dentro { position: relative; max-width: 24rem; text-align: center; pointer-events: none; }
+.misterio.aberto .misterio__dentro { pointer-events: auto; }
+.misterio__antes { font: italic 500 clamp(1.4rem, 6vw, 1.8rem)/1.2 var(--f-display); color: var(--texto-2); }
+.misterio__grande {
+  margin-top: var(--e2);
+  font: italic 500 clamp(2.9rem, 13vw, 4.4rem)/1.02 var(--f-display); letter-spacing: -0.01em; text-wrap: balance;
+  background: linear-gradient(180deg, #FFF4F6 30%, #F6B8C9); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.misterio__coracao { display: block; width: 64px; height: 64px; margin: var(--e6) auto var(--e2); overflow: visible;
+  fill: var(--carmim-claro); stroke: var(--rosa); stroke-width: 1.2; stroke-linejoin: round;
+  filter: drop-shadow(0 0 14px rgba(240, 74, 96, 0.55)); }
+.misterio__coracao.batendo { animation: batida 1.3s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes batida { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.14); } 28% { transform: scale(1); } 42% { transform: scale(1.1); } 60% { transform: scale(1); } }
+.misterio__sim { font-size: clamp(2.4rem, 11vw, 3.2rem); line-height: 1; color: var(--rosa); }
+.misterio__eco { margin-top: var(--e12); }
+.misterio__quando { font-size: var(--t-meta); letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-2); }
+.misterio__balao { margin: var(--e2) auto 0; align-items: center; }
+.misterio__balao .msg { align-self: center; }
+.misterio__resposta { margin-top: var(--e3); font-size: clamp(2.6rem, 12vw, 3.4rem); line-height: 1; color: var(--perola); }
+.misterio__fecho { margin-top: var(--e12); font: 400 clamp(1.1rem, 4.6vw, 1.3rem)/1.6 var(--f-corpo); color: var(--texto-2); text-wrap: balance; }
+.misterio__voa { position: absolute; z-index: 3; pointer-events: none; line-height: 1; translate: -50% -50%; }
+@media (prefers-reduced-motion: reduce) { .misterio__coracao.batendo { animation: none; } }

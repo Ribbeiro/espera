@@ -607,33 +607,77 @@ function painel() {
   });
 }
 
-// O cartão lacrado do pedido: só abre quando ela toca. O lacre se parte, o cartão
-// some e a frase aparece no lugar, sem mudar a altura da página.
+// O cartão lacrado do pedido: só abre quando ela toca. O lacre se parte, saem
+// coraçõezinhos, a tela esquenta e a revelação vem por partes, sem mudar a
+// altura da página (cartão e texto ocupam o mesmo lugar).
 function misterio(trilha) {
   $$('[data-misterio]').forEach((palco) => {
     const cartao = palco.querySelector('[data-misterio-cartao]');
-    const dentro = palco.querySelector('[data-misterio-dentro]');
-    const linhas = $$('.misterio__linha', dentro);
+    const pegar = (k) => palco.querySelector(`.misterio__${k}`);
+    const [antes, grande, sim, eco, fecho, quando, resposta] = ['antes', 'grande', 'sim', 'eco', 'fecho', 'quando', 'resposta'].map(pegar);
+    const balao = palco.querySelector('.misterio__balao .msg');
+    const coracao = pegar('coracao');
+    const traco = coracao.querySelector('path');
     const lacre = cartao.querySelector('.misterio__lacre');
-    gsap.set(linhas, { opacity: 0, y: 14 });
+    const brilho = pegar('brilho');
+    const textos = [antes, grande, sim, eco, quando, balao, resposta, fecho].filter(Boolean);
+    gsap.set(textos, { opacity: 0, y: 14 });
+    gsap.set(coracao, { opacity: 0, scale: 0.6 });
+    gsap.set(traco, { strokeDasharray: 70, strokeDashoffset: 70, fillOpacity: 0 });
+    gsap.set(brilho, { opacity: 0 });
     gsap.set(cartao, { opacity: 0, y: 24, scale: 0.96 });
     aoVer(cartao, () => gsap.to(cartao, { opacity: 1, y: 0, scale: 1, duration: reduzido ? 0.15 : 0.9, ease: 'expo.out' }), '0px 0px -25% 0px');
+
+    // Coraçõezinhos que saem do lacre quando ele se parte.
+    const chuva = () => {
+      const r = lacre.getBoundingClientRect(); const base = palco.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - base.left; const cy = r.top + r.height / 2 - base.top;
+      for (let i = 0; i < 28; i++) {
+        const c = document.createElement('span');
+        c.className = 'misterio__voa'; c.setAttribute('aria-hidden', 'true'); c.textContent = '♥';
+        c.style.left = `${cx}px`; c.style.top = `${cy}px`;
+        c.style.color = i % 3 ? 'var(--rosa)' : 'var(--carmim-claro)';
+        c.style.fontSize = `${gsap.utils.random(12, 30)}px`;
+        palco.append(c);
+        gsap.fromTo(c, { x: 0, y: 0, opacity: 1, scale: 0.3, rotate: gsap.utils.random(-30, 30) }, {
+          x: gsap.utils.random(-170, 170), y: gsap.utils.random(-340, -60), scale: 1, rotate: gsap.utils.random(-60, 60),
+          opacity: 0, duration: gsap.utils.random(1.6, 2.8), ease: 'power2.out', delay: gsap.utils.random(0, 0.25),
+          onComplete: () => c.remove(),
+        });
+      }
+    };
+
     cartao.addEventListener('click', () => {
       if (palco.classList.contains('aberto')) return;
       palco.classList.add('aberto');
       cartao.disabled = true;
-      if (trilha) { trilha.nivel('alto'); setTimeout(() => trilha.nivel('normal'), 14000); }
+      if (trilha) { trilha.nivel('alto'); setTimeout(() => trilha.nivel('normal'), 20000); }
       if (reduzido) {
         gsap.set(cartao, { autoAlpha: 0 });
-        gsap.set(linhas, { opacity: 1, y: 0 });
+        gsap.set([...textos, coracao, brilho], { opacity: 1, y: 0, scale: 1 });
+        gsap.set(traco, { strokeDashoffset: 0, fillOpacity: 1 });
         return;
       }
-      gsap.timeline()
-        .to(lacre, { scale: 1.25, duration: 0.18, ease: 'power2.out' })
+      const tl = gsap.timeline()
+        .to(lacre, { scale: 1.25, duration: 0.2, ease: 'power2.out' })
+        .add(chuva)
         .to(lacre, { scale: 0, rotate: 25, opacity: 0, duration: 0.35, ease: 'back.in(2)' })
-        .to(cartao, { autoAlpha: 0, scale: 1.06, y: -12, duration: 0.6, ease: 'power2.inOut' }, '-=0.1')
-        .to(linhas[0], { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' }, '-=0.2')
-        .to(linhas.slice(1), { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', stagger: 0.5 }, '+=0.9');
+        .to(cartao, { autoAlpha: 0, scale: 1.06, y: -12, duration: 0.7, ease: 'power2.inOut' }, '-=0.15')
+        .to(brilho, { opacity: 1, duration: 2.2, ease: 'sine.inOut' }, '<');
+      if (antes) tl.to(antes, { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }, '-=1.6');
+      tl.to(grande, { opacity: 1, y: 0, duration: 1.3, ease: 'expo.out' }, '+=0.5')
+        .to(coracao, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, '+=0.4')
+        .to(traco, { strokeDashoffset: 0, duration: 1.4, ease: 'power1.inOut' }, '<')
+        .to(traco, { fillOpacity: 1, duration: 0.6 })
+        .add(() => coracao.classList.add('batendo'));
+      if (sim) tl.to(sim, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, '+=0.2');
+      if (eco) {
+        tl.to(eco, { opacity: 1, y: 0, duration: 0.6 }, '+=1.2')
+          .to(quando, { opacity: 1, y: 0, duration: 0.5 })
+          .to(balao, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, '+=0.2')
+          .to(resposta, { opacity: 1, y: 0, duration: 0.9, ease: 'back.out(1.6)' }, '+=0.9');
+      }
+      if (fecho) tl.to(fecho, { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out' }, '+=1.2');
     });
   });
 }

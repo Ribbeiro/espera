@@ -18,6 +18,13 @@ export function h(tag, props = {}, ...filhos) {
   return el;
 }
 
+// Coração em traço, pra ser "desenhado" na hora da revelação.
+function coracao(cls) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.6-4.6-9.5-9.4C1.2 7.8 3.1 4.5 6.4 4.5c2.1 0 3.6 1.2 4.4 2.6.4.7 1.1.7 1.5 0 .8-1.4 2.3-2.6 4.4-2.6 3.3 0 5.2 3.3 3.9 6.6C18.7 15.9 12 20.5 12 20.5z"/></svg>`;
+  return t.content.firstChild;
+}
+
 const svg = (markup, cls = 'icone') => {
   const t = document.createElement('template');
   t.innerHTML = `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${markup}</svg>`;
@@ -314,11 +321,20 @@ const momentos = {
       s.revelacao && h('div', { class: 'revelacao', 'data-revelacao': '' },
         s.revelacao.map((l) => h('p', { class: 'revelacao__linha' }, l))),
       h('div', { class: 'misterio', 'data-misterio': '' },
+        h('div', { class: 'misterio__brilho', 'aria-hidden': 'true' }),
         h('div', { class: 'misterio__dentro', 'data-misterio-dentro': '', 'aria-live': 'polite' },
-          (m.revela || []).map((l, i) => h('p', { class: `misterio__linha${i ? ' misterio__linha--depois' : ''}` }, l))),
+          m.antes && h('p', { class: 'misterio__antes', 'data-m': '' }, m.antes),
+          h('p', { class: 'misterio__grande', 'data-m': '' }, m.grande),
+          coracao('misterio__coracao'),
+          m.sim && h('p', { class: 'misterio__sim manuscrito-curto', 'data-m': '' }, m.sim),
+          m.eco && h('div', { class: 'misterio__eco', 'data-m': '' },
+            h('p', { class: 'misterio__quando' }, m.eco.quando),
+            h('div', { class: 'conversa misterio__balao' }, mensagem({ de: 'ela', texto: m.eco.texto }, 'msg--ini msg--fim', false)),
+            h('p', { class: 'misterio__resposta manuscrito-curto', 'data-m': '' }, m.eco.resposta)),
+          m.fecho && h('p', { class: 'misterio__fecho', 'data-m': '' }, m.fecho)),
         h('button', { class: 'misterio__cartao', type: 'button', 'data-misterio-cartao': '' },
           h('span', { class: 'misterio__titulo' }, m.selo),
-          h('span', { class: 'misterio__lacre', 'aria-hidden': 'true' }, h('i')),
+          h('span', { class: 'misterio__lacre', 'aria-hidden': 'true' }, coracao('misterio__lacre-coracao')),
           h('span', { class: 'misterio__dica' }, m.dica))),
     ];
   },
@@ -345,12 +361,43 @@ const secoes = {
   // Mapa desenhado (sem endereço nenhum): um caminho que liga os lugares da história.
   lugares(s) {
     const n = s.pontos.length;
-    const passo = 110, margem = 60, alt = margem * 2 + (n - 1) * passo;
-    const pts = s.pontos.map((_, i) => [i % 2 ? 290 : 110, margem + i * passo]);
-    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    const passo = 170, margem = 70, alt = margem * 2 + (n - 1) * passo;
+    // Os pontos se espalham pela largura (sem formar duas colunas certinhas)...
+    const COLUNAS = [95, 300, 150, 320, 80, 245, 120, 305, 175, 85, 290, 135, 330, 105, 260, 160, 315, 200];
+    const pts = s.pontos.map((_, i) => [COLUNAS[i % COLUNAS.length], margem + i * passo]);
+    // ...e o caminho entre eles passeia: vai até a outra borda, faz curva, às
+    // vezes volta um pouquinho pra cima, como alguém andando por um mapa.
+    let semente = 7;
+    const acaso = (a, b) => { semente = (semente * 16807) % 2147483647; return a + ((semente - 1) / 2147483646) * (b - a); };
+    const via = [pts[0]];
+    const borda = (x) => (x < 200 ? acaso(318, 380) : acaso(20, 82));
     for (let i = 1; i < n; i++) {
-      const [x0, y0] = pts[i - 1]; const [x1, y1] = pts[i]; const m = (y1 - y0) / 2;
-      d += ` C ${x0} ${y0 + m}, ${x1} ${y1 - m}, ${x1} ${y1}`;
+      const [x0, y0] = pts[i - 1]; const [x1, y1] = pts[i];
+      const jeito = ['onda', 'laco', 'degrau'][i % 3 === 0 ? 1 : (i % 4 === 1 ? 2 : 0)];
+      if (jeito === 'laco') {
+        // Um "lóbulo": vai até a borda, sobe um pouco, cruza a tela e desce até o ponto.
+        const lado = borda(x0); const oposto = lado > 200 ? acaso(20, 70) : acaso(330, 380);
+        via.push([lado, y0 + passo * 0.42], [lado - (lado > 200 ? 40 : -40), y0 + passo * 0.12],
+          [oposto, y0 + passo * 0.5], [(oposto + x1) / 2, y1 - passo * 0.2], [x1, y1]);
+      } else if (jeito === 'degrau') {
+        // Um degrauzinho: anda reto, desce curto, anda de novo (como no desenho).
+        const meio = acaso(140, 260);
+        via.push([meio, y0 + passo * 0.18], [meio + acaso(-14, 14), y0 + passo * 0.42],
+          [borda(meio), y0 + passo * 0.6], [x1 + (x1 < 200 ? 50 : -50), y1 - passo * 0.18], [x1, y1]);
+      } else {
+        const ya = y0 + passo * acaso(0.22, 0.4);
+        const volta = acaso(0, 1) < 0.35 ? -acaso(6, 22) : acaso(10, 30);
+        via.push([borda(x0), ya], [acaso(70, 330), ya + volta + passo * acaso(0.12, 0.22)], [x1, y1]);
+      }
+    }
+    // Catmull-Rom: uma curva lisa que passa exatamente por todos os pontos.
+    const P = (i) => via[Math.max(0, Math.min(via.length - 1, i))];
+    let d = `M ${via[0][0]} ${via[0][1]}`;
+    for (let i = 0; i < via.length - 1; i++) {
+      const [a0, a1, a2, a3] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+      const c1 = [a1[0] + (a2[0] - a0[0]) / 6, a1[1] + (a2[1] - a0[1]) / 6];
+      const c2 = [a2[0] - (a3[0] - a1[0]) / 6, a2[1] - (a3[1] - a1[1]) / 6];
+      d += ` C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${a2[0].toFixed(1)} ${a2[1].toFixed(1)}`;
     }
     const t = document.createElement('template');
     t.innerHTML = `<svg class="mapa__svg" viewBox="0 0 400 ${alt}" preserveAspectRatio="none" aria-hidden="true">
@@ -359,27 +406,13 @@ const secoes = {
       h('h2', { class: 'interludio__titulo', 'data-split': '' }, s.titulo),
       s.subtitulo && h('p', { class: 'cap-data' }, s.subtitulo),
       h('div', { class: 'mapa', 'data-mapa': '', style: `aspect-ratio:400/${alt}` }, t.content.firstElementChild,
-        s.pontos.map((pt, i) => h('div', { class: `mapa__ponto mapa__ponto--${i % 2 ? 'dir' : 'esq'}`, 'data-mapa-ponto': '',
+        s.pontos.map((pt, i) => h('div', { class: `mapa__ponto mapa__ponto--${pts[i][0] > 200 ? 'dir' : 'esq'}`, 'data-mapa-ponto': '',
           style: `left:${(pts[i][0] / 400) * 100}%;top:${(pts[i][1] / alt) * 100}%` },
           h('button', { class: 'mapa__botao', type: 'button', 'aria-expanded': 'false' },
             h('span', { class: 'mapa__marca', 'aria-hidden': 'true' }),
             h('span', { class: 'mapa__nome' }, pt.nome),
             h('span', { class: 'mapa__data' }, pt.data)),
           h('p', { class: 'mapa__texto', hidden: true }, pt.texto)))));
-  },
-
-  // As músicas da história, cada uma com a lembrança e um atalho pro Spotify.
-  trilha(s) {
-    return h('section', { class: 'secao interludio trilha', 'data-tema': s.tema, 'data-indice': s.titulo },
-      h('h2', { class: 'interludio__titulo', 'data-split': '' }, s.titulo),
-      h('ol', { class: 'trilha__lista' }, s.musicas.map((m, i) => h('li', { class: 'trilha__item', 'data-revela-texto': '' },
-        h('span', { class: 'trilha__num', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')),
-        h('div', { class: 'trilha__corpo' },
-          h('p', { class: 'trilha__titulo' }, m.titulo),
-          h('p', { class: 'trilha__artista' }, m.artista),
-          h('p', { class: 'trilha__texto' }, m.texto),
-          h('a', { class: 'trilha__ouvir', target: '_blank', rel: 'noopener',
-            href: `https://open.spotify.com/search/${encodeURIComponent(`${m.titulo} ${m.artista}`)}` }, UI.ouvir))))));
   },
 
   // As fotos do dia do pedido. Só aparece quando existir pelo menos uma.
